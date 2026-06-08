@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container{
+            background-color: bisque;
+            width: 600px;
+            border-radius: 12px;
+            height: 600px;
+            padding: 20px;
+
+        }
+        input{
+            display: block;
+            margin-bottom: 10px;
+            margin-top: 20px;
+            width: 90%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            
+        }
+        button{
+            border-radius: 8px;
+            border: none;
+            width: 200px;
+            padding: 8px;
+            background-color: green;
+            color: white;
+        }
+        .res{
+            border-radius: 8px;
+            margin-top: 20px;
+            padding: 18px;
+            background-color: rgb(216, 209, 209);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <input id="countryInp" type="text" placeholder="Enter Country">
+
+        <button onclick="getCountry()">Get Country Info</button>
+        <div class="res">
+
+            <div id="result">
+        
+            </div>
+            <img id="flagImg" width="180">
+        </div>
+    </div>
+
+    <script>
+
+        
+        
+        const result = document.querySelector('#result')
+        
+        const getCountry = () => {
+
+            const countInp = document.querySelector('#countryInp').value
+
+            fetch(`https://restcountries.com/v3.1/name/${countInp}`)
+                .then(res => {
+
+                    // 5: handle not found
+                    if (!res.ok) {
+                        throw new Error("Country not found")
+                    }
+                    return res.json()
+                })
+                .then(data => {
+
+                    // console.log(data)
+                    const country = data[0];
+                    console.log(country)
+
+                    const currency = country.currencies ? Object.values(country.currencies)[0].name : "N/A"
+                    const languages = country.languages ? Object.values(country.languages).join(",") : "N/A"
+
+                    // 3
+                    document.querySelector('#flagImg').src = country.flags.png
+
+                    // 1,2 n 4
+                    result.innerHTML =
+                        `
+                        <h3>${countInp} Information</h3>
+                        <p>Name: ${country.name.common}</p> <br>
+                        <p>Name: ${country.capital}</p> <br>
+                        <p>Name: ${country.region}</p> <br>
+                        <p>Name: ${country.population.toLocaleString()}</p> 
+                        `;
+
+                })
+                .catch(error => {
+                    // 5
+                    result.innerHTML=`<p>Country not found. Please try again</p>`
+                    document.querySelector('#flagImg').src = ""
+
+                    console.error("Error", error.message)
+                })
+
+        }
+    </script>
+
+</body>
+
+</html>
